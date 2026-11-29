@@ -585,6 +585,10 @@ body.dark .clean-course-card,body.dark .course-color-card{background:linear-grad
 @media(min-width:801px){
  html:not(.lh-mobile) .app-shell{grid-template-columns:260px minmax(0,1fr)!important;align-items:start!important}
  html:not(.lh-mobile) aside#mainSidebar{position:sticky!important;left:0!important;top:64px!important;width:auto!important;height:calc(100vh - 64px)!important;max-height:calc(100vh - 64px)!important;box-shadow:none!important;transition:none!important;z-index:5!important;padding:16px 12px 20px!important;overflow-y:auto!important}
+ /* overflow-x:hidden di html/body mematikan position:sticky -> pakai clip supaya topbar & menu samping tetap menempel saat scroll */
+ html:not(.lh-mobile),html:not(.lh-mobile) body{overflow-x:clip!important;overflow-y:visible!important}
+ html:not(.lh-mobile) .topbar{position:sticky!important;top:0!important;z-index:40!important}
+ html:not(.lh-mobile) .profile-top{position:static!important}
  html:not(.lh-mobile) #menuBtn{display:none!important}
  html:not(.lh-mobile) .app-shell>main{padding-left:28px!important;padding-right:28px!important;padding-top:26px!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}
  html:not(.lh-mobile) .topbar{padding-left:20px!important;padding-right:20px!important;gap:14px!important}
