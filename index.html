@@ -580,7 +580,19 @@ body.dark .clean-course-card,body.dark .course-color-card{background:linear-grad
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>/* jarak tab jadwal: atas = bawah = antar tab */.sch-tabs{display:flex!important;gap:12px!important;margin:0 0 14px!important;padding:2px!important;overflow-x:auto}.sch-tabs+.section{margin-top:0!important}.sch-tabs a{min-width:0}</style><style>.exam-done{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-size:calc(11px*var(--ts,1));font-weight:800;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}.dark .exam-done{background:rgba(34,197,94,.18);color:#86efac}</style></head>
+<style>/* jarak tab jadwal: atas = bawah = antar tab */.sch-tabs{display:flex!important;gap:12px!important;margin:0 0 14px!important;padding:2px!important;overflow-x:auto}.sch-tabs+.section{margin-top:0!important}.sch-tabs a{min-width:0}</style><style>.exam-done{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#166534;font-size:calc(11px*var(--ts,1));font-weight:800;letter-spacing:.2px;vertical-align:middle;white-space:nowrap}.dark .exam-done{background:rgba(34,197,94,.18);color:#86efac}</style><style id="lh-desktop-layout">
+/* Mode desktop: menu samping jadi kolom tetap di kiri, konten di kanan (bukan menumpuk penuh di atas) */
+@media(min-width:801px){
+ html:not(.lh-mobile) .app-shell{grid-template-columns:260px minmax(0,1fr)!important;align-items:start!important}
+ html:not(.lh-mobile) aside#mainSidebar{position:sticky!important;left:0!important;top:64px!important;width:auto!important;height:calc(100vh - 64px)!important;max-height:calc(100vh - 64px)!important;box-shadow:none!important;transition:none!important;z-index:5!important;padding:16px 12px 20px!important;overflow-y:auto!important}
+ html:not(.lh-mobile) #menuBtn{display:none!important}
+ html:not(.lh-mobile) .app-shell>main{padding-left:28px!important;padding-right:28px!important;padding-top:26px!important;max-width:1200px!important;margin-left:auto!important;margin-right:auto!important}
+ html:not(.lh-mobile) .topbar{padding-left:20px!important;padding-right:20px!important;gap:14px!important}
+ html:not(.lh-mobile) .kipk-summary,html:not(.lh-mobile) .kipk-jago-summary,html:not(.lh-mobile) .kipk-bank-grid,html:not(.lh-mobile) .kipk-month-summary,html:not(.lh-mobile) .kipk-mini-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))!important}
+ html:not(.lh-mobile) .sch-tabs{max-width:560px}
+ html:not(.lh-mobile) .schedule-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+}
+</style></head>
 <body class="lh-locked">
 <div id="lhLoginGate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#101827,#243b53);font-family:inherit;color:#172033">
  <section style="width:min(100%,410px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 80px #0005;box-sizing:border-box">
