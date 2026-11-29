@@ -634,6 +634,7 @@ body.dark .clean-course-card,body.dark .course-color-card{background:linear-grad
 </div>
 <div class="app-shell">
 <aside id="mainSidebar">
+  <a class="brand lh-side-brand" href="#/" aria-label="LearnHub">Learn<span>Hub</span></a>
   <div class="side-title">Menu</div>
   <nav id="semesterNav"></nav>
   <div class="side-foot">Teknologi Rekayasa Multimedia<br><small>Personal Learning Hub</small></div>
@@ -3806,23 +3807,28 @@ html.lh-mobile aside#mainSidebar{padding-bottom:calc(96px + env(safe-area-inset-
 .hub-tabs a{padding:7px 18px;border-radius:999px;font-size:calc(13px*var(--ts,1));font-weight:750;line-height:1.2;color:#fff;text-decoration:none}
 .hub-tabs a.on{background:#fff;color:var(--accent-deep,#12306f)}
 </style>
+<style>.lh-side-brand{display:none}</style>
 <style id="lh-sidebar-full-height">
 /* ===== Revisi: sidebar full-height sampai atas, lebih ramping & kompak (desktop) ===== */
 @media(min-width:801px){
  html:not(.lh-mobile){--lh-side-w:208px;--lh-top-h:56px}
  /* sidebar menempel dari paling atas layar sampai paling bawah */
- html:not(.lh-mobile) aside#mainSidebar{position:fixed!important;top:0!important;left:0!important;bottom:0!important;width:var(--lh-side-w)!important;height:100vh!important;height:100dvh!important;max-height:none!important;z-index:45!important;padding:calc(var(--lh-top-h) + 6px) 10px 10px!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+ html:not(.lh-mobile) aside#mainSidebar{position:fixed!important;top:0!important;left:0!important;bottom:0!important;width:var(--lh-side-w)!important;height:100vh!important;height:100dvh!important;max-height:none!important;z-index:30!important;padding:calc(var(--lh-top-h) + 6px) 10px 10px!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
  html:not(.lh-mobile) .app-shell{display:block!important;padding-left:var(--lh-side-w);min-height:calc(100vh - var(--lh-top-h))}
  html:not(.lh-mobile) .app-shell>main{margin-left:auto!important;margin-right:auto!important}
  /* navbar & profil bergeser ke kanan sidebar */
  html:not(.lh-mobile) .topbar{height:var(--lh-top-h)!important;margin-left:var(--lh-side-w)!important;width:auto!important;justify-content:flex-end!important;padding:0 20px!important;gap:10px!important;z-index:40!important}
  html:not(.lh-mobile) .profile-top{margin-left:var(--lh-side-w)!important;height:auto!important;min-height:74px!important;padding:8px 24px!important}
- /* logo LearnHub pindah ke pojok kiri atas, di atas sidebar */
- html:not(.lh-mobile) .topbar .brand{position:absolute!important;left:calc(-1 * var(--lh-side-w))!important;top:0!important;width:var(--lh-side-w)!important;height:var(--lh-top-h)!important;margin:0!important;padding:0 16px!important;box-sizing:border-box;background:var(--accent-deep);z-index:50;font-size:calc(18px*var(--ts,1))!important}
- html:not(.lh-mobile) .topbar .brand::before{width:28px;height:28px;border-radius:9px;background-size:16px}
+ /* logo LearnHub: elemen sendiri di dalam sidebar (pojok kiri atas), brand topbar disembunyikan */
+ html:not(.lh-mobile) .topbar .brand{display:none!important}
+ html:not(.lh-mobile) aside#mainSidebar .lh-side-brand{display:flex!important;align-items:center;position:fixed!important;left:0!important;top:0!important;width:var(--lh-side-w)!important;height:var(--lh-top-h)!important;margin:0!important;padding:0 16px!important;box-sizing:border-box;background:var(--accent-deep);z-index:31;font-size:calc(18px*var(--ts,1))!important;font-weight:800;letter-spacing:-.04em;color:#fff!important;text-decoration:none;visibility:visible!important;opacity:1!important}
+ html:not(.lh-mobile) aside#mainSidebar .lh-side-brand span{color:var(--brand-hi,#7ee8d8)!important}
+ html:not(.lh-mobile) aside#mainSidebar .lh-side-brand::before{content:"";margin-right:9px;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a4f4a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5.5A3.5 3.5 0 0 1 7.5 2H20v18H7.5A3.5 3.5 0 0 0 4 23z'/%3E%3Cpath d='M9 7h7M9 11h5'/%3E%3C/svg%3E") center/16px no-repeat}
  /* ---- isi sidebar diperkecil supaya tidak ada yang kepotong ---- */
  html:not(.lh-mobile) aside#mainSidebar{display:flex!important;flex-direction:column}
- html:not(.lh-mobile) aside#mainSidebar #semesterNav{flex:1 1 auto;min-height:0}
+ html:not(.lh-mobile) aside#mainSidebar #semesterNav{flex:1 0 auto;min-height:min-content}
+ html:not(.lh-mobile) aside#mainSidebar #semesterNav>*,html:not(.lh-mobile) aside#mainSidebar>*,aside#mainSidebar .sidebar-semester,aside#mainSidebar .sidebar-accordion,aside#mainSidebar .sidebar-profile,aside#mainSidebar .sidebar-bottom{flex-shrink:0!important}
+ html:not(.lh-mobile) aside#mainSidebar .sidebar-submenu.open,html:not(.lh-mobile) aside#mainSidebar .sidebar-course.open{overflow:visible}
  aside#mainSidebar .side-title{padding:0 8px 6px!important;font-size:calc(11px*var(--ts,1))!important}
  aside#mainSidebar .sidebar-accordion,aside#mainSidebar .sidebar-semester,aside#mainSidebar .sidebar-profile{margin-bottom:6px!important;border-radius:12px!important}
  aside#mainSidebar .sidebar-profile{margin-top:0}
