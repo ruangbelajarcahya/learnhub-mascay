@@ -1155,7 +1155,7 @@ function attendanceCalendarShift(delta,semester){
 }
 function renderAttendance(){
  seedAttendanceFromSchedule();
- const params=new URLSearchParams(location.hash.split('?')[1]||''),semesters=[...new Set(D.courses.map(c=>Number(c.semester)))].sort((a,b)=>a-b),current=Number(params.get('semester')||PROFILE.semester||1),monthParam=params.get('month')||'2026-10',parts=monthParam.split('-').map(Number),year=Number(parts[0])||2026,month=Math.min(11,Math.max(0,(Number(parts[1])||10)-1));
+ const params=new URLSearchParams(location.hash.split('?')[1]||''),semesters=D.semesters.slice(),current=Number(params.get('semester')||PROFILE.semester||1),monthParam=params.get('month')||'2026-10',parts=monthParam.split('-').map(Number),year=Number(parts[0])||2026,month=Math.min(11,Math.max(0,(Number(parts[1])||10)-1));
  const rows=ATTENDANCE.filter(x=>Number(x.semester)===current),hadir=rows.filter(x=>x.status==='Hadir').length,sakit=rows.filter(x=>x.status==='Sakit').length,izin=rows.filter(x=>x.status==='Izin').length,tidak=rows.filter(x=>x.status==='Tidak Hadir').length,total=rows.length;
  const monthName=new Date(year,month,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'}),cells=attendanceCalendarData(year,month,current),today=localDateKey(new Date());
  const firstDay=new Date(year,month,1),prevMonth=new Date(year,month,0),nextMonth=new Date(year,month+1,1),prevKey=`${prevMonth.getFullYear()}-${String(prevMonth.getMonth()+1).padStart(2,'0')}`,nextKey=`${nextMonth.getFullYear()}-${String(nextMonth.getMonth()+1).padStart(2,'0')}`,todayMonth=today.slice(0,7);
@@ -2130,12 +2130,12 @@ function taskCountForCourse(name){return TASKS.filter(t=>t.course===name).length
 function setTaskCourseAndGo(name){window.TASK_COURSE_FILTER=name;location.hash="#/tasks"}
 function renderMaterialsTasks(){
  const app=document.getElementById('app');
- const semester=1;
+ const semester=LH_SEM();
  const cs=D.courses.filter(c=>c.semester===semester);
  const courseOrder=['pancasila','pengantar-teknologi-multimedia','dasar-media-digital-grafis','bahasa-inggris','nirmana-dwimatra','studi-kreatif','gambar-bentuk'];
  const ordered=courseOrder.map(id=>cs.find(c=>c.id===id)).filter(Boolean);
  app.innerHTML=`<a class=back href="#/dashboard">Dashboard</a><section class=hero><div><div class=eyebrow>Akademik Semester ${semester}</div><h1>Bahan & Tugas</h1></div></section>
- <div class="combined-toolbar"><select class="period-select" onchange="if(this.value!=='1')alert('Semester '+this.value+' belum diisi. Semester 1 saat ini yang aktif.')"><option value="1">2026/2027 Ganjil · Semester 1</option>${D.semesters.filter(s=>s!==1).map(s=>`<option value="${s}">Semester ${s}</option>`).join('')}</select><span class="meta">${ordered.length} mata kuliah aktif · sinkron otomatis</span></div>
+ <div class="combined-toolbar"><select class="period-select" onchange="lhSetSem(this.value)">${D.semesters.map(n=>`<option value="${n}" ${n===semester?'selected':''}>Semester ${n}</option>`).join('')}</select><span class="meta">${ordered.length} mata kuliah aktif · sinkron otomatis</span></div>
  <div class="combined-list">${ordered.map(c=>{
    const docs=syncedLecturerDocs(c.id);
    const tasks=TASKS.filter(t=>t.course===c.name);
@@ -2278,7 +2278,7 @@ function syncedLecturerDocs(courseId){
  return [...map.values()].sort((a,b)=>(Number(a.meeting||0)-Number(b.meeting||0))||String(a.title||'').localeCompare(String(b.title||'')));
 }
 function openAddLecturerMaterial(){
- const courses=D.courses.filter(c=>c.semester===1);
+ const courses=D.courses.filter(c=>c.semester===LH_SEM());
  const m=document.createElement('div');m.className='modal-backdrop';m.id='addLecturerMaterialModal';
  m.innerHTML=`<div class="small-modal-card"><div class="small-modal-head"><div><b>Tambah Materi</b><div class="meta">Isi hanya saat memang ada materi baru.</div></div><button class="btn ghost mini icon-x" aria-label="Tutup" onclick="closeAddLecturerMaterial()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="small-modal-body"><label>Mata kuliah</label><select id="newDocCourse">${courses.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select><label>Pertemuan</label><input id="newDocMeeting" type="number" min="1" placeholder="Contoh: 6"><label>Judul materi</label><input id="newDocTitle" maxlength="150" placeholder="Contoh: Materi baru dari dosen"><label>File PDF/PPT</label><input id="newDocFile" type="file" accept=".pdf,.ppt,.pptx"><div class="small-modal-actions"><button class="btn ghost" onclick="closeAddLecturerMaterial()">Batal</button><button class="btn primary" onclick="saveNewLecturerMaterial()">Simpan Materi</button></div></div></div>`;
  m.addEventListener('click',e=>{if(e.target===m)closeAddLecturerMaterial()});document.body.appendChild(m);
@@ -3908,4 +3908,33 @@ html.lh-mobile aside#mainSidebar{padding-bottom:calc(96px + env(safe-area-inset-
  html:not(.lh-mobile) .course-hub-panel .course-panel-footer{margin-top:auto!important}
 }
 </style>
+<script id="lh-semester-layer">
+/* LearnHub Semester Layer: satu pilihan semester aktif (PROFILE.semester) -> semua menu menampilkan "ruangan" semester itu saja. Data semester lain tetap tersimpan utuh. */
+(()=>{
+ const SEM=()=>Number(PROFILE&&PROFILE.semester)||1, ALLC=D.courses, ALLM=D.materials;
+ window.LH_SEM=SEM;
+ const nz=s=>String(s||'').toLowerCase().trim();
+ const byName=n=>{n=nz(n);if(!n)return null;return ALLC.find(c=>nz(c.name)===n)||ALLC.find(c=>nz(c.name).startsWith(n)||n.startsWith(nz(c.name)))||null};
+ const semOf=x=>{if(!x)return null;if(x.semester!=null&&x.semester!=='')return Number(x.semester)||1;const c=x.courseId?ALLC.find(c=>c.id===x.courseId):byName(x.course||x.courseName);return c?Number(c.semester):null};
+ const stamp=(a,fn)=>{if(Array.isArray(a))a.forEach(x=>{if(x&&typeof x==='object'&&(x.semester==null||x.semester==='')){const s=fn(x);if(s!=null)x.semester=s}})};
+ const lists=()=>[['TASKS',()=>TASKS,v=>TASKS=v,'saveTasks'],['SCHEDULE',()=>SCHEDULE,v=>SCHEDULE=v,'saveSchedule'],['EXAMS',()=>EXAMS,v=>EXAMS=v,'saveExams'],['CLASS_CAL',()=>CLASS_CAL,v=>CLASS_CAL=v,'saveClassCalendar'],['NOTES',()=>NOTES,v=>NOTES=v,'saveNotes'],['ATTENDANCE',()=>ATTENDANCE,v=>ATTENDANCE=v,'saveAttendance']];
+ /* 1x migrasi: data lama otomatis jadi Semester 1 */
+ try{if(!localStorage.getItem('learnhub_sem_migrated_v1')){lists().forEach(([n,g,s,sv])=>{stamp(g(),x=>{const r=semOf(x);return r!=null?r:1});if(typeof window[sv]==='function')window[sv]()});localStorage.setItem('learnhub_sem_migrated_v1','1')}}catch(e){}
+ /* data baru otomatis ikut semester aktif */
+ lists().forEach(([n,g,s,sv])=>{const o=window[sv];if(typeof o!=='function')return;window[sv]=function(){stamp(g(),()=>SEM());return o.apply(this,arguments)}});
+ /* tampilan per semester: saat render, data semester lain disembunyikan sementara (tidak dihapus) */
+ const view=(name,keys,withD)=>{const o=window[name];if(typeof o!=='function')return;window[name]=function(){const s=SEM(),L=lists().filter(l=>keys.includes(l[0])),bk=L.map(l=>l[1]()),dc=D.courses,dm=D.materials,f=a=>Array.isArray(a)?a.filter(x=>(semOf(x)||1)===s):a;try{L.forEach(l=>l[2](f(l[1]())));if(withD){D.courses=ALLC.filter(c=>Number(c.semester)===s);D.materials=ALLM.filter(m=>Number(m.semester||semOf({courseId:m.courseId})||1)===s)}return o.apply(this,arguments)}finally{L.forEach((l,i)=>l[2](bk[i]));D.courses=dc;D.materials=dm}}};
+ const all=['TASKS','SCHEDULE','EXAMS','CLASS_CAL','NOTES'];
+ view('renderHome',all,false);view('renderDashboard',[...all,'ATTENDANCE'],true);view('renderTasks',['TASKS'],true);view('renderSchedule',['SCHEDULE','EXAMS','CLASS_CAL'],true);view('renderCalendar',['CLASS_CAL','SCHEDULE','EXAMS','TASKS'],true);
+ view('renderNotes',['NOTES'],true);view('renderCreateNote',['NOTES'],true);view('renderQuizHub',['NOTES'],true);view('renderMaterialsTasks',['TASKS'],true);view('renderLecturerCatalog',[],true);view('renderLecturerDocs',[],true);view('renderDailyActivity',['TASKS','SCHEDULE'],true);view('renderGallery',['TASKS'],true);view('renderAttendance',[],false);
+ if(typeof galleryTaskDocs==='function'){const g=galleryTaskDocs;window.galleryTaskDocs=function(){return g.apply(this,arguments).filter(x=>(semOf(x.task)||1)===SEM())}}
+ /* dropdown ganti semester (di bar profil, selalu terlihat) */
+ window.lhSetSem=v=>{PROFILE.semester=String(v);saveProfileData();const s=document.getElementById('lhSemSwitch');if(s)s.value=String(v);route()};
+ const host=document.querySelector('#profileTop .profile-top-inner');
+ if(host){const w=document.createElement('label');w.className='lh-sem-pick';w.innerHTML='<span>Semester</span><select id="lhSemSwitch" aria-label="Ganti semester">'+D.semesters.map(n=>`<option value="${n}">Semester ${n}</option>`).join('')+'</select>';host.appendChild(w);const s=w.querySelector('select');s.value=String(SEM());s.onchange=()=>lhSetSem(s.value)}
+ if(typeof saveProfileData==='function'){const o=saveProfileData;window.saveProfileData=function(){const r=o.apply(this,arguments);const s=document.getElementById('lhSemSwitch');if(s)s.value=String(SEM());return r}}
+ const st=document.createElement('style');st.textContent='.lh-sem-pick{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:calc(12px*var(--ts,1));color:var(--muted)}.lh-sem-pick select{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;min-height:36px;font:inherit;font-weight:800}@media(max-width:800px){.lh-sem-pick span{display:none}}';document.head.appendChild(st);
+ route();
+})();
+</script>
 </body></html>
