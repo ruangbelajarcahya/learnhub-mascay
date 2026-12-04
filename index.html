@@ -3962,7 +3962,9 @@ body.dark .lh-mc-none{background:#4a1f1f;color:#fecaca}
 .hero .quick-links{flex-wrap:nowrap!important;gap:8px}
 .hero .quick-links .btn{flex:0 1 auto;min-width:0;justify-content:center;text-align:center;white-space:nowrap}
 @media(max-width:760px){
- .hero:has(.quick-links){flex-direction:column;align-items:stretch}
+ .hero:has(.quick-links){flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important}
+ .hero:has(.quick-links)>div:first-child{flex:0 0 auto!important;height:auto!important;min-height:0!important}
+ .hero .quick-links{flex:0 0 auto!important;height:auto!important}
  .hero .quick-links{width:100%}
  .hero .quick-links .btn{flex:1 1 0;padding-left:8px!important;padding-right:8px!important}
 }
