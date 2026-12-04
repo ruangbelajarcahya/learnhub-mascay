@@ -3928,12 +3928,8 @@ html.lh-mobile aside#mainSidebar{padding-bottom:calc(96px + env(safe-area-inset-
  view('renderHome',all,false);view('renderDashboard',[...all,'ATTENDANCE'],true);view('renderTasks',['TASKS'],true);view('renderSchedule',['SCHEDULE','EXAMS','CLASS_CAL'],true);view('renderCalendar',['CLASS_CAL','SCHEDULE','EXAMS','TASKS'],true);
  view('renderNotes',['NOTES'],true);view('renderCreateNote',['NOTES'],true);view('renderQuizHub',['NOTES'],true);view('renderMaterialsTasks',['TASKS'],true);view('renderLecturerCatalog',[],true);view('renderLecturerDocs',[],true);view('renderDailyActivity',['TASKS','SCHEDULE'],true);view('renderGallery',['TASKS'],true);view('renderAttendance',[],false);
  if(typeof galleryTaskDocs==='function'){const g=galleryTaskDocs;window.galleryTaskDocs=function(){return g.apply(this,arguments).filter(x=>(semOf(x.task)||1)===SEM())}}
- /* dropdown ganti semester (di bar profil, selalu terlihat) */
- window.lhSetSem=v=>{PROFILE.semester=String(v);saveProfileData();const s=document.getElementById('lhSemSwitch');if(s)s.value=String(v);route()};
- const host=document.querySelector('#profileTop .profile-top-inner');
- if(host){const w=document.createElement('label');w.className='lh-sem-pick';w.innerHTML='<span>Semester</span><select id="lhSemSwitch" aria-label="Ganti semester">'+D.semesters.map(n=>`<option value="${n}">Semester ${n}</option>`).join('')+'</select>';host.appendChild(w);const s=w.querySelector('select');s.value=String(SEM());s.onchange=()=>lhSetSem(s.value)}
- if(typeof saveProfileData==='function'){const o=saveProfileData;window.saveProfileData=function(){const r=o.apply(this,arguments);const s=document.getElementById('lhSemSwitch');if(s)s.value=String(SEM());return r}}
- const st=document.createElement('style');st.textContent='.lh-sem-pick{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700;font-size:calc(12px*var(--ts,1));color:var(--muted)}.lh-sem-pick select{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 12px;min-height:36px;font:inherit;font-weight:800}@media(max-width:800px){.lh-sem-pick span{display:none}}';document.head.appendChild(st);
+ /* fungsi ganti semester (dipakai dropdown di halaman Bahan & Tugas) */
+ window.lhSetSem=v=>{PROFILE.semester=String(v);saveProfileData();route()};
  route();
 })();
 </script>
