@@ -3362,7 +3362,7 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
   const old=await metaCol().doc(f).get();
   const oldN=old.exists?(old.data().chunks||0):0;
   for(let i=0;i<n;i++){await chunkCol().doc(cidOf(f,i)).set(encodeChunk(f,i,buf.subarray(i*CHUNK,(i+1)*CHUNK)))}
-  await metaCol().doc(f).set({store:k,id:String(id),name,type,size:buf.length,chunks:n,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await metaCol().doc(f).set({store:k,id:String(id),name,type,size:buf.length,mod:blob.lastModified||Date.now(),chunks:n,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   for(let i=n;i<oldN;i++)chunkCol().doc(cidOf(f,i)).delete().catch(()=>{});
  }
  function enqueueUpload(k,id,blob,name,type){
@@ -3416,7 +3416,7 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
     if(!quiet)toast('Mengambil file dari cloud…',null,true);
     const d=m.data(),idx=[...Array(d.chunks||0).keys()];
     const parts=await Promise.all(idx.map(async i=>{const c=await chunkCol().doc(cidOf(f,i)).get();if(!c.exists)throw new Error('Potongan file hilang di cloud');return decodeChunk(c.data())}));
-    const file=new File(parts,d.name||String(id),{type:d.type||''});
+    const file=new File(parts,d.name||String(id),{type:d.type||'',lastModified:d.mod||Date.now()});
     await KINDS[k].put(id,file);
     if(!quiet)toast('File berhasil diambil dari cloud.');
     return file;
@@ -3428,18 +3428,19 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
 
  /* ---------- Pembungkus fungsi aplikasi ---------- */
  const safe=fn=>{try{fn()}catch(e){}};
+  const stamp=(file,id)=>{try{return new File([file],file.name||String(id),{type:file.type||'',lastModified:Date.now()})}catch(e){return file}};
  if(O.putNoteFile){
-  window.putNoteFile=async function(id,file){await O.putNoteFile(id,file);safe(()=>enqueueUpload('note',id,file,file.name||String(id),file.type||''))};
+  window.putNoteFile=async function(id,file){const s=stamp(file,id);await O.putNoteFile(id,s);safe(()=>enqueueUpload('note',id,s,s.name||String(id),s.type||''))};
   window.getNoteFile=async function(id){const f=await O.getNoteFile(id);if(f)return f;return (await download('note',id))||f};
   window.deleteNoteFile=async function(id){await O.deleteNoteFile(id);safe(()=>removeCloud('note',id))};
  }
  if(O.putDocFile){
-  window.putDocFile=async function(id,file){await O.putDocFile(id,file);safe(()=>enqueueUpload('doc',id,file,file.name||String(id),file.type||''))};
+  window.putDocFile=async function(id,file){const s=stamp(file,id);await O.putDocFile(id,s);safe(()=>enqueueUpload('doc',id,s,s.name||String(id),s.type||''))};
   window.getDocFile=async function(id){const f=await O.getDocFile(id);if(f)return f;return (await download('doc',id))||f};
   window.deleteDocFile=async function(id){await O.deleteDocFile(id);safe(()=>removeCloud('doc',id))};
  }
  if(O.galleryPutFile){
-  window.galleryPutFile=async function(id,file){await O.galleryPutFile(id,file);safe(()=>enqueueUpload('gallery',id,file,file.name||String(id),file.type||''))};
+  window.galleryPutFile=async function(id,file){const s=stamp(file,id);await O.galleryPutFile(id,s);safe(()=>enqueueUpload('gallery',id,s,s.name||String(id),s.type||''))};
   window.galleryGetFile=async function(id){
    const r=await O.galleryGetFile(id);if(r)return r;
    const f=await download('gallery',id,true);
@@ -3460,9 +3461,9 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
   try{
    if(!opts.quiet)fstat('Memeriksa file di perangkat ini…');
    const snap=await metaCol().get();
-   const cloud=new Map();snap.forEach(d=>{const x=d.data();cloud.set(d.id,x.size)});
+   const cloud=new Map();snap.forEach(d=>{cloud.set(d.id,d.data())});
    let all=[];for(const k of Object.keys(KINDS))all=all.concat(await scan(k));
-   const todo=all.filter(x=>cloud.get(fidOf(x.k,x.id))!==x.blob.size);
+   const todo=all.filter(x=>{const c=cloud.get(fidOf(x.k,x.id));if(!c)return true;const lt=x.blob.lastModified||0;if(c.mod){if(c.size===x.blob.size&&(!lt||c.mod===lt))return false;return lt>c.mod}return c.size!==x.blob.size});
    const skipped=todo.filter(x=>x.blob.size>MAX_BYTES);
    const send=todo.filter(x=>x.blob.size<=MAX_BYTES);
    let ok=0,fail=0;
@@ -3482,23 +3483,24 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
   }catch(e){fstat('Gagal sinkron file: '+friendly(e));if(!opts.quiet)toast('Gagal sinkron file: '+friendly(e),'err')}
   finally{syncing=false}
  }
- async function downloadAll(){
+ async function downloadAll(quiet){
   if(!db){fstat('Firebase belum siap.');return}
   await waitAuth();if(!uid){fstat('Login dulu.');return}
   try{
    fstat('Memeriksa file di cloud…');
    const snap=await metaCol().get();
-   const items=[];snap.forEach(d=>{const x=d.data();if(KINDS[x.store])items.push({k:x.store,id:x.id,name:x.name})});
+   const items=[];snap.forEach(d=>{const x=d.data();if(KINDS[x.store])items.push({k:x.store,id:x.id,name:x.name,size:x.size,mod:x.mod})});
    let got=0,had=0,n=0;
    for(const it of items){
     n++;
     const local=await KINDS[it.k].get(it.id);
-    if(local){had++;continue}
+    let need=!local;if(local&&it.mod){const lb=it.k==='gallery'?local.blob:local;if(lb){const lt=lb.lastModified||0;need=(lb.size!==it.size||lt!==it.mod)&&lt<it.mod}}
+     if(!need){had++;continue}
     fstat('Mengambil '+n+' dari '+items.length+': '+(it.name||it.id));
     const f=await download(it.k,it.id,true);if(f)got++;
    }
    fstat('Selesai. '+items.length+' file di cloud: '+got+' diambil ke perangkat ini, '+had+' sudah ada.');
-   toast(got?got+' file diambil dari cloud.':'Semua file sudah ada di perangkat ini.');
+   if(got||!quiet)toast(got?got+' file diambil atau diperbarui dari cloud.':'Semua file sudah ada di perangkat ini.');
   }catch(e){fstat('Gagal mengambil file: '+friendly(e))}
  }
 
@@ -3507,9 +3509,9 @@ body.dark .kipk-page .meta,body.dark .kipk-page small{color:var(--muted)}
   auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(u=>{
    uid=u?u.uid:null;authDone();
-   if(uid)setTimeout(()=>syncAll({quiet:true}),4000);
+   if(uid)setTimeout(()=>syncAll({quiet:true}).then(()=>downloadAll(true)),4000);
   });
-  window.addEventListener('online',()=>{if(uid)setTimeout(()=>syncAll({quiet:true}),1500)});
+  window.addEventListener('online',()=>{if(uid)setTimeout(()=>syncAll({quiet:true}).then(()=>downloadAll(true)),1500)});
  }catch(e){db=null}
  injectUI();
  window.LearnHubFiles={syncAll,downloadAll,download,scan,MAX_BYTES,CHUNK};window.lhToast=toast;
