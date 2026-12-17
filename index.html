@@ -608,7 +608,14 @@ body.dark .clean-course-card,body.dark .course-color-card{background:linear-grad
 .ak-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
 .ak-tbl{width:100%;border-collapse:collapse}.ak-tbl th,.ak-tbl td{padding:6px 4px;text-align:left;font-size:calc(13px*var(--ts,1))}
 .ak-chart svg{width:100%;height:auto;color:var(--text,#182230)}.ak-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:calc(12px*var(--ts,1));color:var(--muted,#667386)}
-</style></head>
+</style><style id="lh-wrapped-css">
+#lhWrapped{position:fixed;inset:0;z-index:2147483000;background:#06121a}
+#lhWrapped iframe{width:100%;height:100%;border:0;display:block}
+#lhWrapped button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 30px);right:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer}
+.lhw-card{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin:12px 0;padding:16px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#0f766e,#3a3f8f,#6e3a4a)}
+.lhw-card b{font-size:18px}
+</style>
+</head>
 <body class="lh-locked">
 <div id="lhLoginGate" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#101827,#243b53);font-family:inherit;color:#172033">
  <section style="width:min(100%,410px);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 80px #0005;box-sizing:border-box">
@@ -1004,6 +1011,7 @@ function renderHome(){
  const dateText=today.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const nextHtml=next?`<div class="next-home"><div><div class="next-label">Kuliah berikutnya</div><h2>${esc(next.course)}</h2><div class="next-info">${scheduleDateLabel(nextDate)} · ${esc(next.room||'Ruang belum diisi')}${next.lecturer?' · '+esc(next.lecturer):''}</div><div style="margin-top:10px"><a class="btn ghost" href="#/schedule">Lihat Jadwal</a></div></div><div class="next-home-time">${esc(next.start)} – ${esc(next.end)}</div></div>`:`<div class="next-home"><div><div class="next-label">Jadwal</div><h2>Belum ada jadwal kuliah</h2><div style="margin-top:10px"><a class="btn primary" href="#/schedule">Tambah Jadwal</a></div></div></div>`;
  app.innerHTML=`<section class="welcome-card"><div><div class="welcome-eyebrow">Personal Learning Hub</div><h1>${greeting}, ${esc(welcomeName)}!</h1></div><div class="welcome-date">${dateText}</div></section>
+ <a class="lhw-card" href="#/wrapped"><b>Semester 1 Wrapped</b><span>Putar kilas balik semestermu</span></a>
  ${renderTodayAttendance()}
  ${renderTodayCalendar()}
  ${nextHtml}
@@ -2733,7 +2741,7 @@ async function deleteHTMLQuiz(id){const q=HTML_QUIZZES.find(x=>x.id===id);if(!q|
 
 function renderSidebar(){
  const dashboardLinks=[
-  ['#/kipk','Dana KIP-K'],['#/materials-tasks','Bahan & Tugas'],['#/tasks','Daftar Tugas'],['#/gallery','Galeri Karya'],['#/schedule','Jadwal Kuliah'],['#/daily-activity','Daily Activity'],['#/attendance','Kehadiran'],['#/calendar','Kalender Kuliah']
+  ['#/wrapped','Semester Wrapped'],['#/kipk','Dana KIP-K'],['#/materials-tasks','Bahan & Tugas'],['#/tasks','Daftar Tugas'],['#/gallery','Galeri Karya'],['#/schedule','Jadwal Kuliah'],['#/daily-activity','Daily Activity'],['#/attendance','Kehadiran'],['#/calendar','Kalender Kuliah']
  ];
  nav.innerHTML=`<div class="sidebar-profile"><a class="sidebar-link sidebar-profile-link" href="#/profile"><span class="sp-title">Profile</span><span class="sp-name">${esc(PROFILE.name||'Profil Saya')}</span></a></div>
  <div class="sidebar-accordion"><button class="sidebar-accordion-toggle" onclick="toggleSidebarGroup('dashboard-submenu',this)" aria-expanded="false"><span>Dashboard</span><span class="sidebar-chevron">⌄</span></button><div id="dashboard-submenu" class="sidebar-submenu">${dashboardLinks.map(([href,label])=>`<a class="sidebar-link" href="${href}">${label}</a>`).join('')}</div></div>
@@ -2849,12 +2857,48 @@ function getLearnHubZoom(){let v=Number(localStorage.getItem(LEARNHUB_ZOOM_STORE
 function applyLearnHubZoom(){const z=getLearnHubZoom();document.body.style.zoom='';const a=document.getElementById('app');if(a)a.style.zoom=String(z/100);document.querySelectorAll('#learnHubZoomValue,.lhs-zoom-val').forEach(o=>o.textContent=z+'%')}
 function changeLearnHubZoom(delta,reset){const z=reset?100:Math.min(160,Math.max(60,getLearnHubZoom()+delta));localStorage.setItem(LEARNHUB_ZOOM_STORE,String(z));applyLearnHubZoom()}
 
-function route(){const raw=location.hash.slice(1)||'/';const p=raw.split('?')[0]||'/';sidebar.classList.remove('open');if(p==='/rewards'||p==='/library'){location.replace('#/');return}if(p==='/settings'){document.querySelectorAll('.sidebar-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/settings'));return renderSettings()}document.querySelectorAll('.sidebar-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===('#'+p)||(a.getAttribute('href')==='#/quizzes'&&p.startsWith('/note')&&!p.startsWith('/notes/new'))));document.querySelectorAll('#mobileBottomNav a').forEach(a=>{const key=a.dataset.nav;const active=(key==='home'&&p==='/')||(key==='materials'&&(p==='/lecturer-docs'||p==='/materials-tasks'||p.startsWith('/material/')))||(key==='quizzes'&&(p==='/quizzes'||p==='/html-quizzes'||p==='/gamehub'||p.startsWith('/note')||p.startsWith('/quizzes/')||p.startsWith('/quiz/')||p.startsWith('/uts/')))||(key==='dashboard'&&(p==='/dashboard'||p.startsWith('/akademik')||p==='/attendance'||p==='/schedule'||p==='/calendar'||p==='/tasks'||p.startsWith('/course/')||p.startsWith('/semester/')))||(key==='gallery'&&p==='/gallery')||(key==='favorites'&&p==='/favorites');a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(p==='/akademik'||p.startsWith('/akademik/')){if(typeof renderAkademik==='function')return renderAkademik(p);return setTimeout(route,60)}if(p==='/')return renderHome();if(p==='/dashboard')return renderDashboard();if(p==='/kipk')return renderKIPK();if(p==='/profile')return renderProfile();if(p==='/materials-tasks')return renderMaterialsTasks();if(p==='/tasks')return renderTasks();if(p==='/gallery')return renderGallery();if(p==='/schedule')return renderSchedule();if(p==='/daily-activity')return renderDailyActivity();if(p==='/attendance')return renderAttendance();if(p==='/calendar')return renderCalendar();if(p==='/notes')return renderNotes();if(p==='/create-note')return renderCreateNote();let ncm=p.match(/^\/note-course\/([^/]+)$/);if(ncm)return renderNoteCourseDetail(ncm[1]);let nm=p.match(/^\/note\/([^/]+)$/);if(nm)return renderNoteDetail(nm[1]);if(p==='/lecturer-docs')return renderLecturerDocs();if(/^\/(quiz|uts|quiz-review|uts-review)\//.test(p)||p==='/results/quizzes'||p==='/results/uts'){location.replace('#/quizzes');return}let qroom=p.match(/^\/quizzes\/([^/]+)$/);if(qroom)return renderQuizCourseRoom(qroom[1]);if(p==='/quizzes')return renderQuizHub();if(p==='/html-quizzes')return renderHTMLQuizHub();if(p==='/gamehub')return renderGameHub();if(p==='/favorites')return renderHTMLQuizFavorites();if(p==='/results/quizzes')return renderQuizResults();let qr=p.match(/^\/quiz-review\/([^/]+)$/);if(qr)return renderQuizReview(qr[1]);if(p==='/results/uts')return renderUTSResults();let ur=p.match(/^\/uts-review\/([^/]+)$/);if(ur)return renderUTSReview(ur[1]);let m=p.match(/^\/semester\/(\d+)$/);if(m)return renderSemester(+m[1]);m=p.match(/^\/course\/([^/]+)$/);if(m)return renderCourse(m[1]);m=p.match(/^\/material\/([^/]+)$/);if(m)return renderMaterial(m[1]);m=p.match(/^\/lecturer\/([^/]+)$/);if(m)return renderLecturerMode(m[1]);let ql=p.match(/^\/quiz\/([^/]+)\/level\/(\d+)$/);if(ql)return quizPage('material',ql[1],+ql[2]);m=p.match(/^\/quiz\/([^/]+)$/);if(m)return quizPage('material',m[1]);m=p.match(/^\/uts\/([^/]+)$/);if(m)return quizPage('uts',m[1]);render404()}
+function route(){const raw=location.hash.slice(1)||'/';const p=raw.split('?')[0]||'/';sidebar.classList.remove('open');lhCloseWrapped();if(p==='/wrapped'){renderHome();return lhOpenWrapped()}if(p==='/rewards'||p==='/library'){location.replace('#/');return}if(p==='/settings'){document.querySelectorAll('.sidebar-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#/settings'));return renderSettings()}document.querySelectorAll('.sidebar-link').forEach(a=>a.classList.toggle('active',a.getAttribute('href')===('#'+p)||(a.getAttribute('href')==='#/quizzes'&&p.startsWith('/note')&&!p.startsWith('/notes/new'))));document.querySelectorAll('#mobileBottomNav a').forEach(a=>{const key=a.dataset.nav;const active=(key==='home'&&p==='/')||(key==='materials'&&(p==='/lecturer-docs'||p==='/materials-tasks'||p.startsWith('/material/')))||(key==='quizzes'&&(p==='/quizzes'||p==='/html-quizzes'||p==='/gamehub'||p.startsWith('/note')||p.startsWith('/quizzes/')||p.startsWith('/quiz/')||p.startsWith('/uts/')))||(key==='dashboard'&&(p==='/dashboard'||p.startsWith('/akademik')||p==='/attendance'||p==='/schedule'||p==='/calendar'||p==='/tasks'||p.startsWith('/course/')||p.startsWith('/semester/')))||(key==='gallery'&&p==='/gallery')||(key==='favorites'&&p==='/favorites');a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(p==='/akademik'||p.startsWith('/akademik/')){if(typeof renderAkademik==='function')return renderAkademik(p);return setTimeout(route,60)}if(p==='/')return renderHome();if(p==='/dashboard')return renderDashboard();if(p==='/kipk')return renderKIPK();if(p==='/profile')return renderProfile();if(p==='/materials-tasks')return renderMaterialsTasks();if(p==='/tasks')return renderTasks();if(p==='/gallery')return renderGallery();if(p==='/schedule')return renderSchedule();if(p==='/daily-activity')return renderDailyActivity();if(p==='/attendance')return renderAttendance();if(p==='/calendar')return renderCalendar();if(p==='/notes')return renderNotes();if(p==='/create-note')return renderCreateNote();let ncm=p.match(/^\/note-course\/([^/]+)$/);if(ncm)return renderNoteCourseDetail(ncm[1]);let nm=p.match(/^\/note\/([^/]+)$/);if(nm)return renderNoteDetail(nm[1]);if(p==='/lecturer-docs')return renderLecturerDocs();if(/^\/(quiz|uts|quiz-review|uts-review)\//.test(p)||p==='/results/quizzes'||p==='/results/uts'){location.replace('#/quizzes');return}let qroom=p.match(/^\/quizzes\/([^/]+)$/);if(qroom)return renderQuizCourseRoom(qroom[1]);if(p==='/quizzes')return renderQuizHub();if(p==='/html-quizzes')return renderHTMLQuizHub();if(p==='/gamehub')return renderGameHub();if(p==='/favorites')return renderHTMLQuizFavorites();if(p==='/results/quizzes')return renderQuizResults();let qr=p.match(/^\/quiz-review\/([^/]+)$/);if(qr)return renderQuizReview(qr[1]);if(p==='/results/uts')return renderUTSResults();let ur=p.match(/^\/uts-review\/([^/]+)$/);if(ur)return renderUTSReview(ur[1]);let m=p.match(/^\/semester\/(\d+)$/);if(m)return renderSemester(+m[1]);m=p.match(/^\/course\/([^/]+)$/);if(m)return renderCourse(m[1]);m=p.match(/^\/material\/([^/]+)$/);if(m)return renderMaterial(m[1]);m=p.match(/^\/lecturer\/([^/]+)$/);if(m)return renderLecturerMode(m[1]);let ql=p.match(/^\/quiz\/([^/]+)\/level\/(\d+)$/);if(ql)return quizPage('material',ql[1],+ql[2]);m=p.match(/^\/quiz\/([^/]+)$/);if(m)return quizPage('material',m[1]);m=p.match(/^\/uts\/([^/]+)$/);if(m)return quizPage('uts',m[1]);render404()}
 renderProfileHeader();
 renderSidebar();
 $("#menuBtn").onclick=()=>{const opening=!sidebar.classList.contains('open');sidebar.classList.toggle('open');if(opening)sidebar.scrollTop=0};
 $("#themeBtn").onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('dark',document.body.classList.contains('dark'));if(window.lhSettingSet)lhSettingSet('theme',document.body.classList.contains('dark')?'dark':'light')};
 if(localStorage.getItem('dark')==='true')document.body.classList.add('dark');
+
+/* ===== Semester Wrapped: data asli LearnHub -> wrapped.html ===== */
+function lhWrappedData(){
+ const cs=D.courses.filter(c=>Number(c.semester)===1),ids=new Set(cs.map(c=>c.id)),names=new Set(cs.map(c=>c.name));
+ const name=id=>cs.find(c=>c.id===id)?.name||'-';
+ const top=a=>{const m={};a.filter(Boolean).forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]||['-',0]};
+ const today=localDateKey(new Date()),day=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long'});
+ const t=TASKS.filter(x=>names.has(x.course)).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const att=ATTENDANCE.filter(x=>ids.has(x.courseId)),n=s=>att.filter(x=>x.status===s).length;
+ const cal=CLASS_CAL.filter(x=>ids.has(x.courseId)&&x.date<=today),off=cal.filter(x=>x.mode==='Offline');
+ const docs=[...LECTURER_DOCS,...CUSTOM_LECTURER_MATERIALS].filter(x=>!x.courseId||ids.has(x.courseId));
+ const isImg=x=>/image|\.(png|jpe?g|webp)$/i.test((x.type||x.fileType||'')+' '+(x.name||x.fileName||''));
+ const hist=[...(PROG.quizHistory||[]),...(PROG.utsHistory||[])].filter(x=>Number.isFinite(x.percent));
+ const best=hist.slice().sort((a,b)=>b.percent-a.percent)[0];
+ const bc=best&&cs.find(c=>String(best.key).startsWith(c.id)||D.materials.some(m=>m.id===best.key&&m.courseId===c.id));
+ const tm=top(t.map(x=>x.course)),mon=top(t.map(x=>String(x.date||'').slice(0,7)))[0];
+ const first=t[0]||{},last=t[t.length-1]||{};
+ return {prodi:PROFILE.prodi||'-',
+  tugas1:{n:first.title||'Belum ada tugas',mk:first.course||'-',tgl:first.date||'2026-08-31'},tugasN:{n:last.title||'-',tgl:last.date||today},
+  pert:att.length,hadir:n('Hadir'),izin:n('Izin'),sakit:n('Sakit'),off:off.length,on:cal.filter(x=>x.mode==='Online').length,
+  materi:docs.length,img:docs.filter(isImg).length,pdf:docs.filter(x=>!isImg(x)).length,materi1:docs[0]?.title||'-',mkMateri:docs[0]?name(docs[0].courseId):'-',
+  tTotal:t.length,tSelesai:t.filter(x=>x.status==='Selesai').length,mkTugas:tm[0],mkTugasN:tm[1],
+  periode:/^\d{4}-\d\d$/.test(mon)?new Date(mon+'-01T00:00:00').toLocaleDateString('id-ID',{month:'long'}):'-',
+  mkOff:name(top(off.map(x=>x.courseId))[0]),hari:top(off.map(x=>day(x.date)))[0],
+  nilaiBest:best?best.percent:0,mkBest:bc?bc.name:'-',rata:hist.length?Math.round(hist.reduce((s,x)=>s+x.percent,0)/hist.length*10)/10:0,kuis:hist.length,
+  foto:galleryMeta().reduce((s,m)=>s+(m.files||[]).length,0),telat:t.filter(x=>x.submitted&&x.deadline&&x.submitted>x.deadline).length,
+  galDB:typeof GALLERY_DB_NAME==='string'?GALLERY_DB_NAME:''};
+}
+function lhOpenWrapped(){
+ try{seedAttendanceFromSchedule();localStorage.setItem('learnhub_wrapped_data_v1',JSON.stringify(lhWrappedData()))}catch(e){console.warn('Wrapped',e)}
+ const o=document.createElement('div');o.id='lhWrapped';
+ o.innerHTML='<iframe src="wrapped.html" title="Semester Wrapped" allow="autoplay; web-share"></iframe><button type="button" aria-label="Tutup Wrapped">✕</button>';
+ o.querySelector('button').onclick=()=>{location.hash='#/'};
+ document.documentElement.appendChild(o);
+}
+function lhCloseWrapped(){document.getElementById('lhWrapped')?.remove()}
 window.addEventListener('hashchange',route);applyLearnHubZoom();route();
 </script>
 <script id="lh-akademik">
