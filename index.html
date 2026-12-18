@@ -4250,13 +4250,26 @@ body.dark .gx-doc-badge.no{background:#78350f;color:#fde68a}
 .lhl-lock{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px dashed var(--line);border-radius:16px;padding:16px 18px;opacity:.9}
 .lhl-lock svg{flex:0 0 auto;width:34px;height:34px;padding:8px;border-radius:12px;background:var(--accent2);color:var(--accent)}
 .lhl-lock b{display:block}.lhl-lock small{color:var(--muted)}
+.att-calendar-day.lhl-off{background:repeating-linear-gradient(135deg,var(--bg) 0 8px,var(--panel) 8px 16px)}
+.lhl-offchip{display:flex;align-items:center;gap:5px;border-radius:8px;padding:6px 7px;background:var(--accent2);color:var(--accent);font-size:calc(10px*var(--ts,1));font-weight:800;line-height:1.25}
+.lhl-offchip svg{width:11px;height:11px;flex:0 0 auto}
+.lhl-banner{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:16px;padding:14px 18px;margin:0 0 16px}
+.lhl-banner>svg{flex:0 0 auto;width:38px;height:38px;padding:9px;border-radius:12px;background:var(--accent2);color:var(--accent)}
+.lhl-banner b{display:block}.lhl-banner small{color:var(--muted)}
+.att-dot.libur{background:var(--accent)}
+.lhl-schlock{text-align:center;background:var(--panel);border:1px dashed var(--line);border-radius:22px;padding:34px 22px;margin-top:6px}
+.lhl-schlock>svg{width:56px;height:56px;padding:15px;border-radius:18px;background:var(--accent2);color:var(--accent);margin-bottom:10px}
+.lhl-schlock .lhl-nx{display:inline-flex;align-items:center;gap:8px;margin:10px 0 4px;padding:8px 16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:800}
+.lhl-schlock .lhl-nx span{color:var(--muted);font-weight:700;font-size:calc(12px*var(--ts,1));text-transform:uppercase;letter-spacing:.06em}
+.lhl-schlock .lhl-nx b{color:var(--accent)}
+.lhl-schlock h2{margin:6px 0 6px}
 </style>
 <script id="lh-libur-semester">
 /* Mode Libur Semester 1: Beranda dikunci (tampilan saja, menu lain tetap terbuka).
    Aktif Senin 21 Des 2026 00:00 -> terbuka otomatis Senin 1 Feb 2027 00:00 (jam perangkat). */
 (()=>{
- const CK='lh_libur_cfg_v1',FLAG='lh_sem2_autoswitch_v1';
- const DEF={start:'2026-12-21',end:'2027-02-01',unknown:false,on:true};
+ const CK='lh_libur_cfg_v2',FLAG='lh_sem2_autoswitch_v1';
+ const DEF={start:'2026-12-18',end:'',unknown:true,on:true};
  const cfg=()=>{try{return{...DEF,...JSON.parse(localStorage.getItem(CK)||'{}')}}catch(e){return{...DEF}}};
  const dms=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3],0,0,0).getTime():NaN};
  /* START/END dibaca ulang dari pengaturan; END=Infinity kalau tanggal masuk belum pasti */
@@ -4275,9 +4288,10 @@ body.dark .gx-doc-badge.no{background:#78350f;color:#fde68a}
   if(!el){stop();return}
   const now=Date.now();
   if(now>=END){stop();route();return}
-  if(END===Infinity){stop();return}
-  const p=parts(END-now),set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v};
-  set('lhlD',p.d);set('lhlH',pad(p.h));set('lhlM',pad(p.m));set('lhlInStart',pad(p.s));
+  const up=END===Infinity;
+  const p=parts(up?now-START:END-now),set=(id,v)=>{const x=document.getElementById(id);if(x)x.textContent=v};
+  set('lhlD',p.d);set('lhlH',pad(p.h));set('lhlM',pad(p.m));set('lhlS',pad(p.s));
+  if(up)return;
   const bar=document.getElementById('lhlBar'),pc=Math.min(100,Math.max(0,(now-START)/(END-START)*100));
   if(bar)bar.style.width=pc+'%';set('lhlPct',Math.round(pc)+'% liburan berlalu');
  }
@@ -4285,7 +4299,8 @@ body.dark .gx-doc-badge.no{background:#78350f;color:#fde68a}
  function holidayHtml(){
   const c=cfg(),unk=END===Infinity;
   const sub=unk?`Tanggal masuk Semester 2 <b>belum pasti</b>. Nanti kalau sudah ada infonya, tinggal atur tanggalnya di sini.`:`Kuliah Semester 2 dimulai <b>${esc(fmtLong(c.end))}</b>. Istirahat dulu, nanti jadwal &amp; absensi kebuka otomatis.`;
-  const timer=unk?`<div class="lhl-box" id="lhlTimer" style="max-width:360px;margin:20px auto 16px"><b style="font-size:calc(22px*var(--ts,1))">Menunggu info</b><span>Jadwal masuk belum ditentukan</span></div>`
+  const boxes=`<div class="lhl-timer" id="lhlTimer"><div class="lhl-box"><b id="lhlD">0</b><span>Hari</span></div><div class="lhl-box"><b id="lhlH">00</b><span>Jam</span></div><div class="lhl-box"><b id="lhlM">00</b><span>Menit</span></div><div class="lhl-box"><b id="lhlS">00</b><span>Detik</span></div></div>`;
+  const timer=unk?`<div class="lhl-sub" style="margin-top:18px;font-weight:700">Sudah libur selama</div>${boxes}<div class="lhl-sub" style="font-size:calc(13px*var(--ts,1))">Menunggu info tanggal masuk Semester 2</div>`
   :`<div class="lhl-timer" id="lhlTimer"><div class="lhl-box"><b id="lhlD">0</b><span>Hari</span></div><div class="lhl-box"><b id="lhlH">00</b><span>Jam</span></div><div class="lhl-box"><b id="lhlM">00</b><span>Menit</span></div><div class="lhl-box"><b id="lhlS">00</b><span>Detik</span></div></div>
   <div class="lhl-bar"><i id="lhlBar"></i></div>
   <div class="lhl-barmeta"><span>${esc(fmt(c.start))}</span><span id="lhlPct"></span><span>${esc(fmt(c.end))}</span></div>`;
@@ -4344,9 +4359,75 @@ body.dark .gx-doc-badge.no{background:#78350f;color:#fde68a}
   }
   return r;
  };
+
+ /* Menu Kehadiran: tanggal dalam masa libur ditandai "Libur Semester" sampai tanggal masuk */
+ const origAtt=window.renderAttendance;
+ if(typeof origAtt==='function')window.renderAttendance=function(){
+  const r=origAtt.apply(this,arguments);
+  try{
+   load();const c=cfg(),root=document.getElementById('app')||window.app;
+   if(root&&c.on&&START!==Infinity){
+    const mp=(new URLSearchParams((location.hash.split('?')[1])||'').get('month')||'2026-10').split('-').map(Number),y=mp[0]||2026,m=mp[1]||10;
+    const chip=`<span class="lhl-offchip">${lockSvg}Libur Semester</span>`;
+    root.querySelectorAll('.att-calendar-day:not(.muted)').forEach(cell=>{
+     const sp=cell.querySelector('.att-calendar-day-num span'),n=sp?parseInt(sp.textContent,10):NaN;
+     if(isNaN(n))return;
+     const t=new Date(y,m-1,n).getTime();
+     if(t>=START&&t<END){
+      cell.classList.add('lhl-off');
+      const ev=cell.querySelector('.att-calendar-events');if(!ev)return;
+      if(ev.querySelector('.att-calendar-event:not(.pending)'))ev.insertAdjacentHTML('afterbegin',chip);else ev.innerHTML=chip;
+     }
+    });
+    const lg=root.querySelector('.att-calendar-legend');
+    if(lg)lg.insertAdjacentHTML('afterbegin','<span><i class="att-dot libur"></i>Libur Semester</span>');
+    const now=Date.now(),unk=END===Infinity;
+    if(now<END){
+     const msg=now>=START?`Sedang libur sejak <b>${esc(fmtLong(c.start))}</b>. ${unk?'Tanggal masuk kuliah belum pasti.':'Masuk kuliah lagi <b>'+esc(fmtLong(c.end))+'</b>.'}`:`Libur Semester 1 mulai <b>${esc(fmtLong(c.start))}</b>.`;
+     const st=root.querySelector('.attendance-stats');
+     const html=`<div class="lhl-banner">${lockSvg}<div><b>Libur Semester 1</b><small>${msg} Kehadiran tidak perlu diisi selama libur.</small></div></div>`;
+     if(st)st.insertAdjacentHTML('beforebegin',html);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+
+ /* Jadwal Kuliah & kartu Kuliah berikutnya: saat libur diganti "Libur" + digembok sampai tanggal masuk */
+ const inLibur=()=>{load();const n=Date.now();return cfg().on&&n>=START&&n<END};
+ const untilTxt=()=>{const c=cfg();return END===Infinity?'sampai tanggal masuk kuliah ditentukan':'sampai '+fmtLong(c.end)};
+ const origSch=window.renderSchedule;
+ if(typeof origSch==='function')window.renderSchedule=function(){
+  const r=origSch.apply(this,arguments);
+  try{
+   const tq=new URLSearchParams((location.hash.split('?')[1])||'').get('tab');
+   const root=document.getElementById('app')||window.app;
+   if(root&&inLibur()&&tq!=='uas'&&tq!=='uts'&&tq!=='ujian'){
+    const tabs=root.querySelector('.sch-tabs');
+    if(tabs){
+     while(tabs.nextSibling)tabs.nextSibling.remove();
+     const hb=root.querySelector('.hero .btn.primary');if(hb)hb.remove();
+     tabs.insertAdjacentHTML('afterend',`<section class="lhl-schlock">${lockSvg}<div class="lhl-nx"><span>Kuliah berikutnya</span><b>Libur</b></div><h2>Jadwal Semester 2 belum dibuka</h2><p class="lhl-sub">Jadwal Semester 2 baru akan hadir saat tanggal masuk kuliah. Terkunci ${esc(untilTxt())}.</p></section>`);
+    }
+   }
+  }catch(e){}
+  return r;
+ };
+ const origDash=window.renderDashboard;
+ if(typeof origDash==='function')window.renderDashboard=function(){
+  const r=origDash.apply(this,arguments);
+  try{
+   const root=document.getElementById('app')||window.app;
+   if(root&&inLibur()){
+    const a=root.querySelector('a.progress-card[href="#/schedule"]:not([onclick])');
+    if(a)a.innerHTML=`<span class="meta">Kuliah berikutnya</span><h2 style="margin:5px 0;font-size:calc(18px*var(--ts,1));line-height:1.3">Libur Semester 1</h2><small class="muted">Jadwal Semester 2 terkunci ${esc(untilTxt())}</small>`;
+   }
+  }catch(e){}
+  return r;
+ };
  /* kalau tab dibiarkan terbuka & waktu masuk/keluar masa libur, Beranda ikut berubah sendiri */
  /* render pertama terjadi sebelum patch ini dimuat, jadi render ulang Beranda sekali */
- try{if((location.hash.slice(1).split('?')[0]||'/')==='/')route()}catch(e){}
+ try{const _p=(location.hash.slice(1).split('?')[0]||'/');if(_p==='/'||_p==='/attendance'||_p==='/schedule'||_p==='/dashboard')route()}catch(e){}
  setInterval(()=>{const p=(location.hash.slice(1).split('?')[0]||'/'),n=Date.now(),locked=!!document.getElementById('lhlTimer');
   if(p==='/'&&((n>=START&&n<END)!==locked))route()},30000);
 })();
