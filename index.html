@@ -4534,4 +4534,23 @@ function lhNextMeeting(c){return CLASS_CAL.filter(v=>v.courseId===c).reduce((m,v
  if(p==='/dashboard'||p==='/calendar')route();
 })();
 </script>
+<style id="lh-rev-popup">
+.task-modal,.modal-overlay{z-index:2147483000!important;padding:12px!important;box-sizing:border-box}
+.task-modal-card{box-sizing:border-box;max-width:100%!important;min-width:0;max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain}
+.task-modal-card *{box-sizing:border-box;min-width:0}
+.task-modal-card input:not([type=checkbox]):not([type=radio]),.task-modal-card select,.task-modal-card textarea{width:100%!important;max-width:100%!important}
+.calendar-material-picker{overflow-x:hidden!important}
+.task-modal-card label.calendar-material-option{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:flex-start!important;gap:12px!important;width:100%;text-align:left!important}
+.task-modal-card .calendar-material-option input[type=checkbox]{flex:0 0 20px!important;width:20px!important;height:20px!important;min-height:0!important;margin:2px 0 0!important;padding:0!important}
+.task-modal-card .calendar-material-option span{flex:1 1 0!important;text-align:left!important;overflow-wrap:anywhere}
+.clean-course-card{cursor:pointer}
+</style>
+<script>
+/* Kartu Kuis / Ujian: klik di mana saja */
+document.addEventListener('click',e=>{
+ if(e.target.closest('a,button,input,select,label'))return;
+ const card=e.target.closest('.clean-course-card'),link=card&&card.querySelector('a.clean-course-arrow');
+ if(link)link.click();
+});
+</script>
 </body></html>
