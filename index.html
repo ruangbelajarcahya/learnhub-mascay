@@ -4596,9 +4596,9 @@ document.addEventListener('click',e=>{
 <script>
 (()=>{
 const T=JSON.parse(document.getElementById('kpTpl').textContent),N=['home','bagi','keluar','masuk','riwayat','bri','atur','transfer','darurat','tabungan','emas','bank','diagram','notif'];
-const host=document.createElement('div');host.style.cssText='position:fixed;inset:0;z-index:900;display:none;background:#F6F8FF';document.body.appendChild(host);
+const host=document.createElement('div');host.style.cssText='position:fixed;inset:0;z-index:9000;display:none;background:#F6F8FF';document.body.appendChild(host);
 const R=host.attachShadow({mode:'open'});
-const css=document.createElement('style');css.textContent='.modal-overlay{z-index:1000!important}';document.head.appendChild(css);
+const css=document.createElement('style');css.textContent='.modal-overlay{z-index:2147483600!important}';document.head.appendChild(css);
 const $$=(s,e=R)=>[...e.querySelectorAll(s)],one=(s,e=R)=>e.querySelector(s),kids=e=>[...e.children];
 const rp=n=>(n<0?'−':'')+'Rp'+Math.abs(Math.round(Number(n)||0)).toLocaleString('id-ID');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -4624,10 +4624,14 @@ const used=sum(spend(m).filter(x=>x.date===k&&kipkBankFor(x)==='SeaBank'));
 if(kipkIsCollegeDay(k)&&used>=40000)n.push(['Batas SeaBank hampir habis',`Sisa batas hari ini ${rp(Math.max(0,50000-used))} dari Rp50.000.`]);return n}
 const seen=()=>localStorage.getItem('kipk_notif_read')===iso(new Date());
 
+const BRAND={BRI:['#07549A','#fff'],SeaBank:['#EA6B12','#fff'],GoPay:['#00AED6','#fff'],Superbank:['#B0EE00','#00333A'],DANA:['#118EEA','#fff'],'Bank Jago':['#FBB12A','#2B1D00']};
+const tint=(el,bg,fg)=>{el.style.background=bg;el.style.color=fg;el.querySelectorAll('*').forEach(x=>{x.style.color=fg;if(x.getAttribute('stroke'))x.setAttribute('stroke',fg)})};
+const CAT={'Makan & minum':'#F97316','Transportasi':'#06B6D4','Kuota & internet':'#8B5CF6','Kebutuhan kuliah':'#22C55E','Tempat tinggal':'#EC4899','Perlengkapan':'#EAB308','Kesehatan':'#EF4444','Lainnya':'#94A3B8'};
+const warna=(k,i)=>CAT[k]||['#2F5BFF','#14B8A6','#A16207','#BE185D'][i%4];
 function paint(v,q){
  const today=iso(new Date()),months=kipkSemesterMonths(),all6=Array.from({length:6},(_,i)=>{const [y,m]=months[0].split('-').map(Number);return iso(new Date(y,m-1+i,1)).slice(0,7)});
  const month=all6.includes(q.get('bulan'))?q.get('bulan'):all6.includes(today.slice(0,7))?today.slice(0,7):all6[0];
- R.innerHTML='<style>:host{font-family:"Plus Jakarta Sans",sans-serif}.w{max-width:430px;height:100%;margin:auto}.w>div{width:100%!important;height:100%!important}select{appearance:auto}</style><div class="w">'+T[N.indexOf(v)]+'</div>';
+ R.innerHTML='<style>:host{font-family:"Plus Jakarta Sans",sans-serif}.w{max-width:430px;height:100%;margin:auto}.w>div{width:100%!important;height:100%!important}select{appearance:auto}@media(min-width:900px){.w{max-width:none!important}.w>div{display:grid!important;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}.w>div>*{grid-column:2;min-width:0}.w>div>header{grid-row:1;border-radius:0 0 14px 14px!important;margin-left:24px!important;margin-right:24px!important}.w>div>section,.w>div>.scr{grid-row:2}.w>div>nav{grid-column:1;grid-row:1/-1;flex-direction:column!important;justify-content:flex-start!important;gap:18px;margin:0!important;padding:28px 12px!important;background:#fff;border-right:1px solid #E4E9FF}.w>div>:not(header):not(nav):not(section):not(.scr){grid-row:3;width:100%;max-width:760px;justify-self:center}section{padding-left:max(24px,calc((100% - 760px)/2))!important;padding-right:max(24px,calc((100% - 760px)/2))!important}.scr{padding-left:max(24px,calc((100% - 860px)/2));padding-right:max(24px,calc((100% - 860px)/2))}.cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;overflow:visible!important;padding-left:16px!important;padding-right:16px!important}.cards>*{width:auto!important;min-width:0!important}}@media(min-width:900px){.w>div>nav{align-items:stretch!important;gap:6px!important;padding:24px 14px!important}.w>div>nav br{display:none}.w>div>nav button{display:flex!important;align-items:center;justify-content:flex-start!important;gap:12px;width:100%!important;height:48px!important;padding:0 14px!important;border-radius:12px!important;font-size:14px!important;text-align:left}.w>div>nav button:hover{background:#EEF2FF!important}.w>div>nav button[aria-label^=Catat]{order:-1;justify-content:center!important;background:#D4F53C!important;font-size:22px!important;margin:0 0 12px!important}.w>div>nav button[aria-label^=Catat]::after{content:attr(aria-label);font-size:14px;font-weight:800}.w>div>.scr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-content:start;padding:16px max(24px,calc((100% - 960px)/2)) 24px!important}.scr>*{margin:0!important}.scr>:nth-child(1){grid-column:1/-1;border-radius:14px!important;padding-bottom:16px!important}.scr>:nth-child(2){grid-column:1;grid-row:2}.scr>:nth-child(3){grid-column:2;grid-row:2/span 2}.scr>:nth-child(4){grid-column:1;grid-row:3}.scr>:nth-child(n+2){border-radius:14px!important}.cards>*{height:128px!important;min-height:0!important;padding:14px 18px!important;margin:0!important;display:flex!important;flex-direction:column;justify-content:space-between}.cards>* *{margin:0!important}.cards>*>:last-child>:first-child{font-size:24px!important}}header{border-radius:0 0 14px 14px!important}section{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:24px!important}section>*{flex-shrink:0!important}section>button{width:100%;min-height:48px!important;border-radius:14px!important}button{min-height:40px}header,nav{flex:none!important}nav{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}</style><div class="w">'+T[N.indexOf(v)]+'</div>';
  const root=one('.w>div'),sec=one('section');if(sec){sec.style.overflowY='auto';sec.style.minHeight='0'}
  act(one('button[aria-label="Kembali"]'),()=>v==='home'?location.hash='#/':go('home'));
  $$('nav button').forEach((b,i)=>act(b,()=>go(['home','riwayat','keluar','bank','atur'][i])));
@@ -4635,13 +4639,14 @@ function paint(v,q){
  if(v==='home'){
   const hdr=one('header');set(one('h1',hdr),(window.APP_DATA&&APP_DATA.userName)||'Cahya Ainu Rahman');
   const nb=hdr.lastElementChild;act(nb,()=>go('notif'));
-  const cards=kids(hdr.nextElementSibling);['BRI','SeaBank','GoPay','Superbank','DANA','Bank Jago'].forEach((b,i)=>{const c=cards[i];set(c.lastElementChild.firstElementChild,rp(i?bal(b):briLeft()));act(c,()=>i?openKIPKBankDetail(b):go('bri'))});
-  const top=hdr.parentElement,quick=top.nextElementSibling,menu=quick.nextElementSibling,sumBox=menu.nextElementSibling;
+  hdr.nextElementSibling.classList.add('cards');const cards=kids(hdr.nextElementSibling);['BRI','SeaBank','GoPay','Superbank','DANA','Bank Jago'].forEach((b,i)=>{const c=cards[i];set(c.lastElementChild.firstElementChild,rp(i?bal(b):briLeft()));tint(c,...BRAND[b]);c.style.borderRadius='14px';act(c,()=>i?openKIPKBankDetail(b):go('bri'))});
+  const top=hdr.parentElement;top.style.borderRadius='0 0 14px 14px';const quick=top.nextElementSibling,menu=quick.nextElementSibling,sumBox=menu.nextElementSibling;
   $$('button',quick).forEach((b,i)=>act(b,()=>go(['keluar','masuk','transfer'][i])));
   $$('button',menu).forEach((b,i)=>act(b,()=>go(['darurat','tabungan','emas','bagi','diagram','riwayat','bank','atur'][i])));
   const rows=spend(month),c=cats(rows).slice(0,3);set(one('span',sumBox),'Pengeluaran '+kipkMonthName(month).split(' ')[0]);set(one('b',sumBox),rp(sum(rows)));
-  kids(sumBox.children[1]).forEach((s,i)=>{s.style.flex=c[i]?c[i][2]+' 1 0':'0 0 0'});
+  kids(sumBox.children[1]).forEach((s,i)=>{s.style.flex=c[i]?c[i][2]+' 1 0':'0 0 0';if(c[i])s.style.background=warna(c[i][0],i)});
   set(sumBox.lastElementChild,c.length?c.map(x=>x[0].split(' ')[0]+' '+x[2]+'%').join(', '):'Belum ada pengeluaran');act(sumBox,()=>go('diagram'));
+  const scr=document.createElement('div');scr.className='scr';scr.style.cssText='flex:1 1 0;min-height:0;overflow-y:auto;padding-bottom:16px';const nv=one('nav');[...root.children].filter(x=>x!==nv).forEach(x=>{x.style.flexShrink='0';scr.appendChild(x)});root.insertBefore(scr,nv);
  }
  if(v==='bagi'){
   const box=sec.firstElementChild,add=$$(':scope>button',box)[0],rows=kids(box).filter(x=>x.tagName==='DIV'),total=rows.pop(),data=kipkEnsureBreakdown();
@@ -4659,23 +4664,24 @@ function paint(v,q){
    KIPK.transactions.push({id:uid(v==='keluar'?'kipk-':'kipk-income-'),bank,date:date.value,amount,purpose,note:note.value.trim(),createdAt:Date.now(),...(v==='keluar'?{category:chosen(1)}:{type:'income',source:chosen(1)})});saveKIPK();go(v==='keluar'?'riwayat':'home')});
  }
  if(v==='riwayat'){
-  pick(one('select'));const rows=byDate(KIPK.transactions.filter(x=>x.type!=='income'&&kipkMonthKey(x.date)===month)),stats=$$('b',one('select').nextElementSibling);
+  pick(one('select'));const box=one('select').nextElementSibling;tint(box,'#fff','#0B0F14');box.style.borderRadius='14px';box.style.boxShadow='none';const rows=byDate(KIPK.transactions.filter(x=>x.type!=='income'&&kipkMonthKey(x.date)===month)),stats=$$('b',one('select').nextElementSibling);
   [rp(kipkExpenseTotal(rows)),rp(kipkExpenseTotal(KIPK.transactions.filter(x=>x.date===today))),rows.length].forEach((t,i)=>set(stats[i],t));
   const title=one('select').nextElementSibling.nextElementSibling;set(title,'Rincian per hari — '+kipkMonthName(month));
-  const cards=[];for(let e=title.nextElementSibling;e;e=e.nextElementSibling)cards.push(e);const days=[...new Set(rows.map(x=>x.date))];
+  const cards=[];const after=[];for(let e=title.nextElementSibling;e;e=e.nextElementSibling)after.push(e);after.forEach(e=>e.children.length>2?cards.push(e):e.remove());const days=[...new Set(rows.map(x=>x.date))];
   list(cards,days,(n,d)=>{const r=rows.filter(x=>x.date===d),h=n.children[0];set(one('b',h),tgl(d));set(h.children[0].lastElementChild,r.length+' transaksi'+(kipkIsCollegeDay(d)?' · Hari kuliah':''));set(h.lastElementChild,'−'+rp(kipkExpenseTotal(r)));
    $$('b',n.children[1]).forEach((b,i)=>set(b,rp(kipkExpenseTotal(r.filter(x=>x.type!=='transfer'&&kipkBankFor(x)===['SeaBank','GoPay'][i])))));
    list(kids(n).slice(2),r,(e,x)=>{const s=one('span',e);lead(s,x.purpose||'Transaksi');set(one('small',s),x.type==='transfer'?`Transfer ${x.fromBank} → ${x.toBank}`:kipkBankFor(x)+' · '+x.category);lead(one('b',e),'−'+rp(x.amount));act(one('button',e),()=>deleteKIPKExpense(x.id))})});
   if(!days.length)title.textContent='Belum ada pengeluaran di '+kipkMonthName(month);
  }
  /* daftar riwayat bergaya kartu (BRI, darurat, tabungan, emas) */
- const cardsAfter=(title,data,fill)=>{const a=[];let e=title.nextElementSibling;while(e&&e.tagName==='DIV'){a.push(e);e=e.nextElementSibling}list(a,data,fill)};
+ const cardsAfter=(title,data,fill)=>{const a=[];let e=title.nextElementSibling;while(e&&e.tagName==='DIV'){if(e.querySelector('b'))a.push(e);e=e.nextElementSibling}list(a,data,fill)};
  const heading=t=>$$('b,h2,h3',sec).find(x=>x.textContent.startsWith(t));
  const entry=(n,title,sub,x,neg)=>{const bs=$$('b',n);set(bs[0],title);const s=bs[0].parentElement.lastElementChild;set(s,sub);set(bs[bs.length-1],(neg?'−':'+')+rp(x.amount));bs[bs.length-1].style.color=neg?'#B3261E':'#15803D'};
+ const hero=(h,val,sub)=>{h.style.borderRadius='14px';tint(h,'#fff','#0B0F14');h.style.boxShadow='none';h.style.border='1px solid #E4E9FF';set(one('div',h),val);if(sub!==undefined){const x=h.lastChild;if(x.style)x.style.whiteSpace='pre-line';x.textContent=sub}};
  const form=()=>({f:$$('input,select',sec),btn:$$('button',sec).find(b=>/^(Simpan|Catat)/.test(b.textContent))});
  const dated=f=>f.forEach(i=>{if(/^\d\d\/\d\d\/\d{4}$/.test(i.value)){i.type='date';i.value=today}});
  if(v==='bri'){
-  const hero=sec.firstElementChild;set(hero.children[1],rp(briLeft()));hero.children[2].innerHTML='Pengeluaran: '+rp(sum(KIPK.briManualExpenses||[]))+'<br>Pemasukan: '+rp(sum(kipkBriIncomes()));
+  hero(sec.firstElementChild,rp(briLeft()),'Pengeluaran: '+rp(sum(KIPK.briManualExpenses||[]))+'\nPemasukan: '+rp(sum(kipkBriIncomes())));
   const {f,btn}=form(),[kind,date,amt,why,note]=f;dated(f);
   act(btn,()=>{const amount=Number(amt.value),purpose=why.value.trim();if(!(amount>0)||!date.value||!purpose)return alert('Isi tanggal, nominal, dan keterangan.');const rec={id:uid(kind.selectedIndex?'bri-in-':'bri-manual-'),date:date.value,amount,purpose,note:note.value.trim(),createdAt:Date.now()};const key=kind.selectedIndex?'briIncomes':'briManualExpenses';KIPK[key]=[...(KIPK[key]||[]),rec];done()});
   const data=byDate([...(KIPK.briManualExpenses||[]).map(x=>({...x,out:1})),...kipkBriIncomes()]);
@@ -4684,8 +4690,8 @@ function paint(v,q){
  if(v==='atur'){const {f,btn}=form(),[amt,date]=f;amt.value=KIPK.semesterAmount;date.type='date';date.value=KIPK.disbursementDate;act(btn,()=>{if(!(Number(amt.value)>0))return alert('Total dana harus lebih dari nol.');KIPK.semesterAmount=Number(amt.value);KIPK.disbursementDate=date.value;done();alert('Catatan dana tersimpan.')})}
  if(v==='transfer'){const {f,btn}=form(),[date,amt,from,to,why]=f;dated(f);act(btn,()=>{const amount=Number(amt.value);if(!(amount>0))return alert('Masukkan nominal transfer.');if(from.value===to.value)return alert('Pilih dua bank yang berbeda.');KIPK.transactions.push({id:uid('kipk-transfer-'),type:'transfer',date:date.value,amount,fromBank:from.value,toBank:to.value,category:'Transfer antarbank',purpose:why.value.trim()||'Transfer',createdAt:Date.now()});saveKIPK();go('riwayat')})}
  if(v==='darurat'){
-  const man=KIPK.emergencyManualEntries||[],inn=kipkEmergencyRows().reduce((n,x)=>n+x.total,0)+sum(man.filter(x=>x.type!=='withdraw')),out=sum(man.filter(x=>x.type==='withdraw')),hero=sec.firstElementChild;
-  set(hero.children[1],rp(kipkEmergencySavings()));set(hero.children[2],`Masuk ${rp(inn)} · Terpakai ${rp(out)}`);
+  const man=KIPK.emergencyManualEntries||[],inn=kipkEmergencyRows().reduce((n,x)=>n+x.total,0)+sum(man.filter(x=>x.type!=='withdraw')),out=sum(man.filter(x=>x.type==='withdraw'));
+  hero(sec.firstElementChild,rp(kipkEmergencySavings()),`Masuk ${rp(inn)} · Terpakai ${rp(out)}`);
   const {f,btn}=form(),[date,kind,amt,why]=f;dated(f);act(btn,()=>{const amount=Number(amt.value),note=why.value.trim(),type=kind.selectedIndex?'withdraw':'deposit';if(!(amount>0)||!note)return alert('Isi nominal dan keterangan.');if(type==='withdraw'&&amount>kipkEmergencySavings())return alert('Dana darurat tidak cukup.');KIPK.emergencyManualEntries=[...man,{id:uid('emergency-'),date:date.value,amount,type,note,createdAt:Date.now()}];done()});
   cardsAfter(heading('Riwayat'),byDate(man),(n,x)=>{entry(n,x.note,tgl(x.date)+' · Hapus',x,x.type==='withdraw');act(n,()=>deleteKIPKEmergency(x.id))});
   const auto=kipkEmergencyRows();if(auto.length){const h=heading('Rincian');while(h.nextElementSibling.nextElementSibling)h.nextElementSibling.nextElementSibling.remove();set(h.nextElementSibling,auto.map(x=>(x.month?kipkMonthName(x.month)+': ':'')+rp(x.total)).join(' · '))}
@@ -4693,22 +4699,22 @@ function paint(v,q){
  if(v==='tabungan'){
   const kidsS=kids(sec),first=kidsS[0],second=kidsS[1],add=$$(':scope>button',sec)[0],open=$$(':scope>button',sec)[1],reserve=Math.min(2000000,Number(KIPK.semesterAmount||0));
   set($$('b',first)[1],rp(reserve));set(first.children[1],'dari target Rp2.000.000');
-  list([second],kipkSavingSemesters(),(n,s)=>{const b=$$('b',n),total=kipkSavingSum(s);set(b[0],s.label);set(b[1],rp(total));set(n.children[1],'dari target '+rp(s.target));let bar=n.children[2];const pct=Math.min(100,total/(s.target||1)*100)+'%';if(!bar.firstElementChild)bar.innerHTML='<div style="height:100%;border-radius:inherit;background:#2F5BFF"></div>';bar.firstElementChild.style.width=pct;$$('button',n).forEach((x,i)=>act(x,()=>[openKIPKSavingEntry,openKIPKSavingEdit,deleteKIPKSavingSemester][i](s.id)))});
+  list([second],kipkSavingSemesters(),(n,s)=>{const b=$$('b',n),total=kipkSavingSum(s);set(b[0],s.label);set(b[1],rp(total));set(n.children[1],'dari target '+rp(s.target));let bar=n.children[2];const pct=Math.min(100,total/(s.target||1)*100)+'%';if(!bar.firstElementChild)bar.innerHTML='<div style="height:100%;border-radius:inherit;background:#2F5BFF"></div>';bar.firstElementChild.style.width=pct;$$('button',n).forEach((x,i)=>x.style.cssText+=';flex:1;min-height:48px;border-radius:14px');$$('button',n).forEach((x,i)=>act(x,()=>[openKIPKSavingEntry,openKIPKSavingEdit,deleteKIPKSavingSemester][i](s.id)))});
   act(add,()=>openKIPKSavingEdit(''));act(open,()=>openKIPKBankDetail('Superbank'));
   cardsAfter(heading('Riwayat'),byDate(kipkSuperbankRows().length?kipkSuperbankRows():[{purpose:'Dana dipisahkan',date:KIPK.disbursementDate,amount:reserve}]),(n,x)=>entry(n,x.purpose||'Dana dipisahkan',tgl(x.date),x,/out|expense/.test(x.displayType||x.type||'')));
  }
  if(v==='emas'){
-  const gold=KIPK.goldSavings||[],mine=kipkGoldSaved(today.slice(0,7)),hero=sec.firstElementChild;set(hero.children[1],rp(sum(gold)));
-  const b=$$('b',hero.nextElementSibling);[100000,mine,budget()].forEach((n,i)=>set(b[i],rp(n)));
+  const gold=KIPK.goldSavings||[],mine=kipkGoldSaved(today.slice(0,7)),top=sec.firstElementChild;hero(top,rp(sum(gold)));
+  const b=$$('b',top.nextElementSibling);[100000,mine,budget()].forEach((n,i)=>set(b[i],rp(n)));
   const {f,btn}=form(),[date,amt,note]=f;dated(f);act(btn,()=>{if(!(Number(amt.value)>0))return alert('Masukkan nominal.');KIPK.goldSavings=[...gold,{id:uid('gold-'),date:date.value,amount:Number(amt.value),note:note.value.trim(),createdAt:Date.now()}];done()});
   cardsAfter(heading('Riwayat'),byDate(gold),(n,x)=>{entry(n,x.note||'Setoran emas',tgl(x.date)+' · Hapus',x);act(n,()=>deleteKIPKGold(x.id))});
  }
- if(v==='bank')['SeaBank','GoPay','Superbank','DANA','Bank Jago'].forEach((b,i)=>{const c=sec.children[i];set(c.lastElementChild,rp(bal(b)));act(c,()=>openKIPKBankDetail(b))});
+ if(v==='bank')['SeaBank','GoPay','Superbank','DANA','Bank Jago'].forEach((b,i)=>{const c=sec.children[i];set(c.lastElementChild,rp(bal(b)));tint(c,...BRAND[b]);c.style.borderRadius='14px';c.style.border='0';act(c,()=>openKIPKBankDetail(b))});
  if(v==='diagram'){
   const sel=one('select');pick(sel);const rows=spend(month),c=cats(rows),card=sel.nextElementSibling;set(one('b',card),rp(sum(rows)));
-  const col=['#2F5BFF','#D4F53C','#0B1A5C'],circ=$$('circle',card),proto=circ[0].cloneNode(),svg=circ[0].parentNode;circ.forEach(x=>x.remove());let a=0;
-  (c.length?c:[['',0,100]]).forEach((x,i)=>{const n=proto.cloneNode(),p=c.length?x[1]/sum(rows)*100:100;n.setAttribute('stroke',c.length?col[i%3]:'#E4E9FF');n.setAttribute('stroke-dasharray',p+' '+(100-p));n.setAttribute('stroke-dashoffset',-a);a+=p;svg.appendChild(n)});
-  const box=card.nextElementSibling;list(kids(box).slice(1),c,(n,[k,val,p],i)=>{set(one('span',n),k+' · '+p+'%');set(one('b',n),rp(val));const fill=n.lastElementChild.firstElementChild;fill.style.width=p+'%';fill.style.background=col[i%3]});
+  const circ=$$('circle',card),proto=circ[0].cloneNode(),svg=circ[0].parentNode;circ.forEach(x=>x.remove());let a=0;
+  (c.length?c:[['',0,100]]).forEach((x,i)=>{const n=proto.cloneNode(),p=c.length?x[1]/sum(rows)*100:100;n.setAttribute('stroke',c.length?warna(x[0],i):'#E4E9FF');n.setAttribute('stroke-dasharray',p+' '+(100-p));n.setAttribute('stroke-dashoffset',-a);a+=p;svg.appendChild(n)});
+  const box=card.nextElementSibling;list(kids(box).slice(1),c,(n,[k,val,p],i)=>{set(one('span',n),k+' · '+p+'%');set(one('b',n),rp(val));const fill=n.lastElementChild.firstElementChild;fill.style.width=p+'%';fill.style.background=warna(k,i)});
  }
  if(v==='notif'){
   const items=notes(),els=kids(sec).filter(x=>x.tagName==='DIV'),btn=$$(':scope>button',sec)[0];$$(':scope>b',sec).slice(1).forEach(x=>x.remove());
