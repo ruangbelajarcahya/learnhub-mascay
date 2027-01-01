@@ -4788,4 +4788,60 @@ addEventListener('hashchange',()=>{if(!location.hash.startsWith('#/kipk'))host.s
 if(location.hash.startsWith('#/kipk'))renderKIPK();
 })();
 </script>
+<style id="lh-addmk-css">
+.mk-hero{cursor:pointer}
+.mk-pop{position:fixed;inset:0;z-index:99999;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px}
+.mk-form{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:340px;max-height:80vh;overflow:auto;padding:18px;border-radius:18px;background:#fff;color:#0b2560}
+.mk-form b{flex:1 1 100%}
+.mk-form input{min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #8886;background:#fff;color:#0b2560;font-size:14px}
+.mk-form .n{flex:1 1 100%}.mk-form .k{flex:1}.mk-form .s{width:80px}
+.mk-form button{flex:1;padding:9px;border-radius:10px;border:0;background:#123a8f;color:#fff;font-weight:700;cursor:pointer}
+.mk-form button.x{background:#8882;color:inherit}
+.mk-del{flex:1 1 100%;font-size:12px}
+.mk-del a{cursor:pointer;text-decoration:underline;margin-left:6px}
+</style>
+<script id="lh-addmk">
+(function(){
+ const KEY='learnhub_custom_courses';
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+ const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){alert('Gagal menyimpan, memori browser penuh/diblokir.');return false}};
+ load().forEach(c=>{if(!D.courses.some(x=>x.id===c.id))D.courses.push(c)});
+ const orig=window.renderSemester;
+ window.renderSemester=function(s){
+  orig(s);
+  const hero=app.querySelector('.hero');if(!hero)return;
+  hero.classList.add('mk-hero');
+  hero.onclick=()=>{
+  const mine=load().filter(c=>c.semester===s),pop=document.createElement('div');pop.className='mk-pop';
+  pop.innerHTML=`<form class="mk-form"><b>Tambah matkul Semester ${s}</b><input class="n" placeholder="Nama mata kuliah" required><input class="k" placeholder="Kode (opsional)"><input class="s" type="number" min="1" max="6" placeholder="SKS" required><button type="button" class="x">Batal</button><button>Simpan</button>
+  ${mine.map(c=>`<div class="mk-del">${esc(c.name)}<a data-id="${c.id}">hapus</a></div>`).join('')}</form>`;
+  document.body.appendChild(pop);
+  const close=()=>{pop.remove();removeEventListener('hashchange',close)};
+  addEventListener('hashchange',close);
+  pop.onclick=e=>{if(e.target===pop||e.target.classList.contains('x'))close()};
+  const f=pop.querySelector('form');
+  f.onsubmit=e=>{e.preventDefault();const name=f.querySelector('.n').value.trim();if(!name)return;
+   const c={id:'mk-'+Date.now(),semester:s,name,code:f.querySelector('.k').value.trim(),credits:Number(f.querySelector('.s').value),description:'',materials:[]};
+   if(save([...load(),c])){D.courses.push(c);close();window.renderSemester(s)}};
+  f.querySelectorAll('a[data-id]').forEach(a=>a.onclick=()=>{if(!a.dataset.sure){a.dataset.sure=1;a.textContent='yakin hapus?';return}
+   const id=a.dataset.id;if(save(load().filter(c=>c.id!==id))){D.courses.splice(D.courses.findIndex(c=>c.id===id),1);close();window.renderSemester(s)}});
+  };
+ };
+ if(/^#\/semester\//.test(location.hash)||load().length)route();
+})();
+</script>
+<style id="lh-room-css">.eyebrow.lh-room{text-transform:none!important;letter-spacing:normal!important}</style>
+<script id="lh-room">
+(function(){
+ const R=[[/^#\/(lecturer-docs|tasks|materials-tasks|schedule|calendar|attendance|semester|course|material\/)/,'Ruang Kuliah'],
+  [/^#\/(quiz|note|html-quizzes|favorites)/,'Ruang Belajar'],
+  [/^#\/(akademik|wrapped)/,'Ruang Akademik'],
+  [/^#\/(daily-activity|gallery|gamehub)/,'Aktivitas']];
+ const fix=()=>{const m=R.find(r=>r[0].test(location.hash));if(!m)return;
+  const e=document.querySelector('.hero .eyebrow, [class*="hero"] .eyebrow');
+  if(e&&e.textContent!==m[1]){e.textContent=m[1];e.classList.add('lh-room')}};
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+ addEventListener('hashchange',()=>setTimeout(fix));fix();
+})();
+</script>
 </body></html>
