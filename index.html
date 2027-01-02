@@ -4868,4 +4868,73 @@ if(location.hash.startsWith('#/kipk'))renderKIPK();
 </script>
 <style id="lh-abs">.attendance-stats .attendance-stat{justify-content:center;min-height:116px}.attendance-stats .attendance-stat .meta{font-size:12px!important}.attendance-stats .attendance-stat strong{font-size:32px!important}.abs-rows{display:grid;grid-template-columns:auto auto;gap:2px 12px;justify-content:center;text-align:left;font-size:14px;margin-top:4px}.abs-rows b{text-align:right}.abs-rows{display:grid!important;grid-template-rows:auto auto;grid-template-columns:repeat(3,1fr)!important;grid-auto-flow:column;gap:4px 0!important;width:100%;text-align:center!important;margin-top:10px!important}.abs-rows span{font-size:10px}.abs-rows b{text-align:center!important;font-size:18px}</style>
 <style id="lh-av-round">#lhCloudAvatar{box-sizing:border-box!important;flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;max-width:40px!important;min-height:40px!important;max-height:40px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;align-self:center!important;font-size:16px!important;line-height:1!important}</style>
+<style id="lh-pj-css">
+.pj .hero{cursor:pointer}.pj-c{background:var(--panel,#fff);color:var(--text,#172033);border:1px solid var(--line,#ddd);border-radius:18px;padding:14px 16px;margin-top:10px}
+.pj-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.pj-c b.big{display:block;font-size:26px;margin:4px 0}.pj-m{font-size:12px;opacity:.7}
+.pj-t{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.pj-t b{font-size:14px}
+#pjPop{position:fixed;inset:0;z-index:99999;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px}
+#pjPop div{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;max-height:85vh;overflow:auto;padding:16px;border-radius:18px;background:#fff;color:#172033;font-size:13px}
+#pjPop input,#pjPop button{padding:10px;border-radius:10px;border:1px solid #8886;font:inherit;background:#fff;color:#172033}
+</style>
+<script id="lh-pj">
+(function(){
+ const KEY='learnhub_perjalanan',TK='learnhub_mikrotrans_start',DUR=3*3600e3;
+ const root=document.getElementById('app'),H='#/perjalanan';let busy=false;
+ const load=()=>{let d={};try{d=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}return{log:d.log||[],places:d.places||[],trip:d.trip||null}};
+ const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){alert('Gagal menyimpan di browser ini.')}};
+ const start=()=>{try{return +localStorage.getItem(TK)||0}catch(e){return 0}};
+ const x=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const jam=t=>new Date(t).toTimeString().slice(0,5),rp=n=>'Rp'+n.toLocaleString('id-ID');
+ const dist=(a,b)=>{const r=Math.PI/180,dx=(b.lon-a.lon)*r*Math.cos((a.lat+b.lat)*r/2),dy=(b.lat-a.lat)*r;return Math.hypot(dx,dy)*6371000};
+ const name=(d,p)=>{if(!p)return'Lokasi tidak terbaca';if(p.custom)return p.custom;if(p.lat==null)return p.auto;
+  const s=d.places.filter(q=>dist(q,p)<150).sort((a,b)=>dist(a,p)-dist(b,p))[0];return s?s.name:p.auto};
+ const locate=()=>new Promise(res=>{if(!navigator.geolocation)return res(null);
+  navigator.geolocation.getCurrentPosition(async g=>{const p={lat:g.coords.latitude,lon:g.coords.longitude};p.auto=p.lat.toFixed(4)+', '+p.lon.toFixed(4);
+   try{const c=new AbortController();setTimeout(()=>c.abort(),8000);
+    const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=id&lat=${p.lat}&lon=${p.lon}`,{signal:c.signal})).json();
+    p.auto=j.name||j.address?.road||j.address?.village||j.address?.suburb||p.auto}catch(e){}
+   res(p)},()=>res(null),{enableHighAccuracy:true,timeout:15000,maximumAge:10000})});
+ async function tap(){
+  if(busy)return;busy=true;const now=Date.now();render('Mencari lokasi…');
+  const p=await locate(),d=load();
+  if(!d.trip){let s=start(),fare=0;if(!s||now>=s+DUR){fare=2000;try{localStorage.setItem(TK,now)}catch(e){}}d.trip={s:now,from:p,fare}}
+  else{d.log.push({...d.trip,e:now,to:p});d.trip=null}
+  save(d);busy=false;render();
+ }
+ function popup(html,on){const m=document.createElement('div');m.id='pjPop';m.innerHTML=`<div>${html}<button data-a="x">${html.includes('Sudah sampai')?'Belum':'Tutup'}</button></div>`;
+  m.onclick=e=>{const a=e.target.dataset.a;if(!a&&e.target!==m)return;m.remove();if(a&&a!=='x')on(a,m);if(!busy)render()};document.body.appendChild(m)}
+ function edit(i){
+  const d=load(),t=d.log[i];
+  popup(`<b>Ubah nama tempat</b><label>Berangkat dari</label><input id="pjA" value="${x(name(d,t.from))}"><label>Sampai di</label><input id="pjB" value="${x(name(d,t.to))}"><button data-a="ok">Simpan</button><button data-a="tj">${t.tj?'Batalkan Transjakarta':'Lanjut Transjakarta (+Rp3.000)'}</button><button data-a="del">Hapus perjalanan</button>`,(a,m)=>{
+   const n=load(),r=n.log[i];
+   if(a==='del')n.log.splice(i,1);
+   if(a==='tj')r.tj=!r.tj;
+   if(a==='ok')[['from','#pjA'],['to','#pjB']].forEach(([k,id])=>{const v=m.querySelector(id).value.trim(),p=r[k];if(!v||v===name(n,p))return;
+    if(p&&p.lat!=null){n.places=n.places.filter(q=>dist(q,p)>=150);n.places.push({name:v,lat:p.lat,lon:p.lon})}else r[k]={custom:v,auto:v}});
+   save(n)});
+ }
+ function render(msg){
+  if(location.hash!==H)return;
+  const d=load(),s=start(),left=s+DUR-Date.now(),today=new Date().toDateString();
+  const day=[...d.log,d.trip].filter(t=>t&&new Date(t.s).toDateString()===today);
+  const cost=day.reduce((a,t)=>a+t.fare+(t.tj?3000:0),0);
+  root.innerHTML=`<div class="pj"><section class="hero" role="button" tabindex="0"><div><div class="eyebrow">Aktivitas</div><h1>Perjalanan</h1><div style="font-size:13px">${msg||(d.trip?'Tap banner ini kalau sudah sampai':'Tap banner ini pas tap in')}</div></div></section>
+  <div class="pj-c" style="text-align:center">${d.trip?`<div class="pj-m">Dari ${x(name(d,d.trip.from))} · ${jam(d.trip.s)}</div>`:''}<div class="pj-m">Sisa tarif Mikrotrans</div><b class="big" id="pjLeft"></b><div class="pj-m">${left>0?'berlaku sampai '+jam(s+DUR):'belum ada tarif aktif'}</div>${d.trip?'<a class="pj-m" id="pjCancel" style="text-decoration:underline;cursor:pointer">batalkan perjalanan</a>':''}</div>
+  <div class="pj-2"><div class="pj-c"><div class="pj-m">Ongkos hari ini</div><b class="big">${rp(cost)}</b></div><div class="pj-c"><div class="pj-m">Perjalanan</div><b class="big">${day.length}</b></div></div>
+  <h3>Riwayat</h3>${d.log.map((t,i)=>`<div class="pj-c pj-t" data-i="${i}"><div><b>${x(name(d,t.from))} → ${x(name(d,t.to))}</b><div class="pj-m">${new Date(t.s).toLocaleDateString('id-ID',{day:'numeric',month:'short'})} · ${jam(t.s)}–${jam(t.e)} · ${Math.round((t.e-t.s)/6e4)} menit</div></div><b>${t.fare||t.tj?rp(t.fare+(t.tj?3000:0)):'Gratis'}</b></div>`).reverse().join('')||'<p class="pj-m">Belum ada perjalanan.</p>'}
+  <p class="pj-m" style="text-align:center">Nama lokasi © OpenStreetMap contributors</p></div>`;
+  root.querySelector('.hero').onclick=()=>{if(busy)return;load().trip?popup('<b>Sudah sampai?</b><button data-a="ok">Ya, sudah sampai</button>',()=>tap()):tap()};
+  root.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>edit(+c.dataset.i));
+  const c=root.querySelector('#pjCancel');if(c)c.onclick=()=>popup('<b>Batalkan perjalanan ini?</b><button data-a="ok">Ya, batalkan</button>',()=>{const n=load();if(n.trip?.fare)try{localStorage.removeItem(TK)}catch(e){}n.trip=null;save(n)});
+  tick();
+ }
+ function tick(){const el=document.getElementById('pjLeft');if(!el)return;const l=start()+DUR-Date.now(),p=n=>String(n).padStart(2,'0');
+  el.textContent=l>0?`${p(l/36e5|0)}:${p(l/6e4%60|0)}:${p(l/1e3%60|0)}`:'–'}
+ function menu(){document.querySelectorAll('a[href="#/gamehub"]').forEach(a=>{if(a.closest('#app')||a.parentElement.querySelector(`a[href="${H}"]`))return;
+  const n=a.cloneNode(false);n.setAttribute('href',H);n.textContent='Perjalanan';n.classList.remove('active');n.removeAttribute('onclick');n.addEventListener('click',()=>document.getElementById('mainSidebar')?.classList.remove('open'));a.after(n)})}
+ new MutationObserver(menu).observe(document.body,{childList:true,subtree:true});
+ addEventListener('hashchange',()=>setTimeout(render));
+ menu();render();setInterval(tick,1000);
+})();
+</script>
 </body></html>
